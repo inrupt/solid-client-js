@@ -12,11 +12,11 @@
     "@inrupt/solid-client": "file:../../../",
     "@inrupt/solid-client-authn-browser": "^5.0.3",
     "next": "^16.4.6",
-    "react": "^19.3.0"
+    "react": "^19.3.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "typescript": "^6.0.3"
   }
 }
