@@ -184,7 +184,7 @@
     "@types/rdfjs__dataset": "^2.0.7",
     "@types/uuid": "^11.0.0",
     "eslint": "^9.28.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-prettier": "^10.1.9",
     "fast-check": "^4.11.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
