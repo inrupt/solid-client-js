@@ -1,7 +1,12 @@
 name: End-to-end Tests (Browser)
 
 on:
-  push:
+  # The production test-account credentials live in the "ESS PodSpaces"
+  # environment, so these tests run only in the merge queue and by manual
+  # dispatch from main, never on a pushed branch. The environment's branch
+  # policy is limited to main and gh-readonly-queue/main/*.
+  merge_group:
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
