@@ -248,8 +248,8 @@ export function deserializeDatetime(literalString: string): Date | null {
       ? getTimezoneOffsets(timezoneString)
       : [0, 0];
   const [hourString, minuteString, timeRest] = timeString.split(":");
-  const utcHours = Number.parseInt(hourString, 10) + hourOffset;
-  const utcMinutes = Number.parseInt(minuteString, 10) + minuteOffset;
+  const utcHours = Number.parseInt(hourString, 10) - hourOffset;
+  const utcMinutes = Number.parseInt(minuteString, 10) - minuteOffset;
   const [secondString, optionalMillisecondString] = timeRest.split(".");
   const utcSeconds = Number.parseInt(secondString, 10);
   const utcMilliseconds = optionalMillisecondString
@@ -397,7 +397,26 @@ function getTimezoneOffsets(timezoneString: string): [number, number] {
  * @see https://www.w3.org/TR/xmlschema-2/#decimal-lexical-representation
  */
 export function serializeDecimal(value: number): string {
-  return value.toString();
+  const serialized = value.toString();
+  const exponentialMatch = /^(-?)(\d+)(?:\.(\d+))?e([+-]?\d+)$/i.exec(
+    serialized,
+  );
+  if (exponentialMatch === null) {
+    return serialized;
+  }
+
+  const [, sign, integerPart, fractionPart = "", exponentString] =
+    exponentialMatch;
+  const digits = `${integerPart}${fractionPart}`;
+  const decimalIndex = integerPart.length + Number.parseInt(exponentString, 10);
+
+  if (decimalIndex <= 0) {
+    return `${sign}0.${"0".repeat(-decimalIndex)}${digits}`;
+  }
+  if (decimalIndex >= digits.length) {
+    return `${sign}${digits}${"0".repeat(decimalIndex - digits.length)}`;
+  }
+  return `${sign}${digits.slice(0, decimalIndex)}.${digits.slice(decimalIndex)}`;
 }
 /**
  * @internal

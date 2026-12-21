@@ -11,6 +11,9 @@ The following changes are pending, and will be applied on the next major release
 ### Patch changes
 
 - NodeJS 26 is now officially supported.
+- `getDatetime` and `getDatetimeAll` now apply timezone offsets with the correct sign,
+  and `addDecimal`/`setDecimal` no longer serialize large or small finite numbers in
+  scientific notation.
 
 ## [4.0.0](https://github.com/inrupt/solid-client-js/releases/tag/v4.0.0) - 2026-09-21
 
