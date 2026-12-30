@@ -204,28 +204,28 @@ describe("deserializeDatetime", () => {
     );
 
     const expectedDateWithNegativeTimezone = new Date(
-      Date.UTC(1990, 10, 12, 8, 30, 0, 0),
+      Date.UTC(1990, 10, 12, 11, 30, 0, 0),
     );
     expect(deserializeDatetime("1990-11-12T10:00:00-01:30")).toEqual(
       expectedDateWithNegativeTimezone,
     );
 
     const expectedDateWithMaxNegativeTimezone = new Date(
-      Date.UTC(1990, 10, 11, 20, 0, 0, 0),
+      Date.UTC(1990, 10, 13, 0, 0, 0, 0),
     );
     expect(deserializeDatetime("1990-11-12T10:00:00-14:00")).toEqual(
       expectedDateWithMaxNegativeTimezone,
     );
 
     const expectedDateWithPositiveTimezone = new Date(
-      Date.UTC(1990, 10, 12, 11, 30, 0, 0),
+      Date.UTC(1990, 10, 12, 8, 30, 0, 0),
     );
     expect(deserializeDatetime("1990-11-12T10:00:00+01:30")).toEqual(
       expectedDateWithPositiveTimezone,
     );
 
     const expectedDateWithMaxPositiveTimezone = new Date(
-      Date.UTC(1990, 10, 13, 0, 0, 0, 0),
+      Date.UTC(1990, 10, 11, 20, 0, 0, 0),
     );
     expect(deserializeDatetime("1990-11-12T10:00:00+14:00")).toEqual(
       expectedDateWithMaxPositiveTimezone,
@@ -247,12 +247,12 @@ describe("deserializeDatetime", () => {
     expect(deserializeDatetime("-271821-04-20T00:00:00.000Z")).toEqual(
       expectedEarliestRepresentableDate,
     );
-    // Same date, earlier timezone
-    expect(deserializeDatetime("-271821-04-20T01:00:00.000-01:00")).toEqual(
+    // Same instant in a positive timezone
+    expect(deserializeDatetime("-271821-04-20T01:00:00.000+01:00")).toEqual(
       expectedEarliestRepresentableDate,
     );
-    // Same date, later timezone
-    expect(deserializeDatetime("-271821-04-19T23:00:00.000+01:00")).toEqual(
+    // Same instant in a negative timezone
+    expect(deserializeDatetime("-271821-04-19T23:00:00.000-01:00")).toEqual(
       expectedEarliestRepresentableDate,
     );
 
@@ -260,12 +260,12 @@ describe("deserializeDatetime", () => {
     expect(deserializeDatetime("275760-09-13T00:00:00.000Z")).toEqual(
       expectedLatestRepresentableDate,
     );
-    // Same date, earlier timezone
-    expect(deserializeDatetime("275760-09-13T01:00:00.000-01:00")).toEqual(
+    // Same instant in a positive timezone
+    expect(deserializeDatetime("275760-09-13T01:00:00.000+01:00")).toEqual(
       expectedLatestRepresentableDate,
     );
-    // Same date, later timezone
-    expect(deserializeDatetime("275760-09-12T23:00:00.000+01:00")).toEqual(
+    // Same instant in a negative timezone
+    expect(deserializeDatetime("275760-09-12T23:00:00.000-01:00")).toEqual(
       expectedLatestRepresentableDate,
     );
   });
@@ -273,6 +273,17 @@ describe("deserializeDatetime", () => {
   it("returns null if a value is not a serialised datetime", () => {
     expect(deserializeDatetime("1990-11-12")).toBeNull();
     expect(deserializeDatetime("Not a serialised datetime")).toBeNull();
+  });
+});
+
+describe("deserializeDatetime timezone offsets", () => {
+  it("converts positive and negative UTC offsets to the correct instant", () => {
+    expect(
+      deserializeDatetime("2024-03-10T12:00:00+05:30")?.toISOString(),
+    ).toBe("2024-03-10T06:30:00.000Z");
+    expect(
+      deserializeDatetime("2024-03-10T12:00:00-05:00")?.toISOString(),
+    ).toBe("2024-03-10T17:00:00.000Z");
   });
 });
 
@@ -554,6 +565,15 @@ describe("serializeDecimal", () => {
     // https://www.w3.org/TR/xmlschema-2/#decimal-lexical-representation
     // > If the fractional part is zero, the period and following zero(es) can be omitted.
     expect(serializeDecimal(1337.0)).toBe("1337");
+  });
+
+  it("does not use scientific notation for large or small finite numbers", () => {
+    expect(serializeDecimal(1e21)).toBe("1000000000000000000000");
+    expect(serializeDecimal(1e-7)).toBe("0.0000001");
+    expect(serializeDecimal(-1.5e-7)).toBe("-0.00000015");
+    expect(serializeDecimal(1.23e21)).toBe("1230000000000000000000");
+    expect(deserializeDecimal(serializeDecimal(1e21))).toBe(1e21);
+    expect(deserializeDecimal(serializeDecimal(1e-7))).toBe(1e-7);
   });
 });
 describe("deserializeDecimal", () => {

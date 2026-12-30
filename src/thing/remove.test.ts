@@ -840,7 +840,7 @@ describe("removeDatetime", () => {
     );
     const thingWithSpecificDatetime = getMockThingWithLiteralFor(
       "https://some.vocab/predicate",
-      "1990-11-12T12:37:42.000+01:00",
+      "1990-11-12T14:37:42.000+01:00",
       "dateTime",
     );
 
